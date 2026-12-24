@@ -7,11 +7,6 @@ This repository contains the source code for an Agentic Retrieval-Augmented Gene
   <img width="700" alt="Agentic UI Demo" src="https://github.com/user-attachments/assets/eb7c2f30-ee59-40a7-9343-98f10152601f" />
 </div>
 
-<br>
-
-<div align="center">
-  <img width="450" alt="Ragas Evaluation Metrics" src="https://github.com/user-attachments/assets/8acaaa90-b5ce-47f8-9a28-9ca1fd2d7365" />
-</div>
 
 
 ## Architecture
@@ -34,8 +29,8 @@ The system operates on a ReAct (Reasoning and Acting) agent architecture.
 
 1. Clone the repository:
    ```
-   git clone [https://github.com/yourusername/valve-rag-agent.git](https://github.com/yourusername/valve-rag-agent.git)
-   cd valve-rag-agent
+   git clone https://github.com/GreatEpee/agentic-rag-pipeline.git
+   cd agentic-rag-pipeline
    ```
 
 2. Create and activate a virtual environment:
@@ -61,24 +56,21 @@ The system operates on a ReAct (Reasoning and Acting) agent architecture.
 This application is containerized using Docker and deployed on Hugging Face Spaces. The deployment process involves uploading the source code (app.py, agent.py, requirements.txt, and the Dockerfile) to the Hugging Face repository, which automatically triggers a cloud build. Environment variables are managed securely within the Space settings.
 
 ## Evaluation
-The retrieval and generation pipelines were quantitatively evaluated using the RAGAS framework on a curated set of N=25 domain-specific questions derived from the Valve Employee Handbook corpus. Gemini 2.5 Flash was used as the judge LLM and all-MiniLM-L6-v2 as the embedding model for evaluation.
+`evaluate.py` asks the real agent 25 questions about the handbook, saves each answer with the text it retrieved, and scores them with RAGAS.
 
-**The evaluation focused on two primary metrics:**
+```
+python evaluate.py
+```
 
-Eval result from Llama 3.1-8b instant (decommissioned):
-* **Faithfulness (0.61):** Measures whether the LLM's answers are factually grounded in the retrieved context, ensuring the agent does not hallucinate information beyond what the knowledge base contains.
-* **Answer Relevancy (0.62):** Measures how directly and completely the generated answer addresses the user's original question, penalising vague or off-topic responses.
+It needs all four keys from the `.env` file. If a rate limit stops it, run it again and it carries on. After changing the agent, use `python evaluate.py --fresh`.
 
-Eval result from GPT OSS 20b (current/active):
-* **Faithfulness (0.58):** Measures whether the LLM's answers are factually grounded in the retrieved context, ensuring the agent does not hallucinate information beyond what the knowledge base contains.
-* **Answer Relevancy (0.65):** Measures how directly and completely the generated answer addresses the user's original question, penalising vague or off-topic responses.
+It reports:
+* **Routing:** how many of the 25 questions made the agent search the handbook, and how many it answered without searching at all.
+* **Faithfulness:** whether each answer is supported by the text the agent retrieved.
+* **Answer relevancy:** whether each answer addresses the question.
 
-These scores reflect realistic performance on a non-trivial open-domain corpus. A faithfulness score below 1.0 indicates edge cases where the model occasionally inferred beyond the retrieved context, which were logged as known limitations for future prompt refinement.
+The judge is Gemini 3.5 Flash-Lite. Set `JUDGE_MODEL` to use another. Results are written to `eval_results.json`, and every answer to `eval_answers.jsonl`.
 
-<div align="center">
+**About earlier scores:** previous versions of this README listed faithfulness and relevancy scores for Llama 3.1 8B and GPT-OSS 20B. Those came from sample answers written into the script, not from the agent, so they have been removed.
 
-<img width="539" height="452" alt="evaluation_chart" src="https://github.com/user-attachments/assets/35f27de0-f10c-4fa0-912e-66f23421aee4" />
-
-
-</div>
-   
+Tests for the evaluation logic need no keys: `python -m unittest test_eval_logic`

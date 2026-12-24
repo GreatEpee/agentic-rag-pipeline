@@ -8,7 +8,7 @@ langgraph
 pinecone-client
 pypdf
 python-dotenv
-ragas
+ragas>=0.2,<1.0
 sentence-transformers
 datasets
 matplotlib
